@@ -63,6 +63,7 @@ class AjustarXMLApp:
 
     style = ttk.Style()
     style.theme_use("clam")
+    self.configurar_tema_claro(style)
 
     # Dicionário em memória: {"Apelido": "http://url..."}
     self.servicos = self.carregar_servicos()
@@ -154,9 +155,142 @@ class AjustarXMLApp:
         main_frame, text="Log de Atualização:", font=("Segoe UI", 9, "bold")
     ).pack(anchor=tk.W, pady=(0, 2))
     self.txt_log = tk.Text(
-        main_frame, height=9, width=92, state=tk.DISABLED, font=("Consolas", 8)
+        main_frame,
+        height=9,
+        width=92,
+        state=tk.DISABLED,
+        font=("Consolas", 8),
+        background="#FFFFFF",
+        foreground="#000000",
+        insertbackground="#000000",
+        selectbackground="#BAB5AB",
+        selectforeground="#000000",
+        highlightbackground="#9E9A91",
+        highlightcolor="#9E9A91",
+        highlightthickness=1,
+        relief=tk.FLAT,
+        padx=10,
+        pady=8,
     )
     self.txt_log.pack(fill=tk.X)
+
+  def configurar_tema_claro(self, style):
+    """Aplica uma paleta simples em branco e bege aos widgets."""
+    fundo = "#DCDAD5"
+    bege = "#BAB5AB"
+    campo = "#FFFFFF"
+    hover = "#EEEBE7"
+    selecao = "#BAB5AB"
+    foco = "#9E9A91"
+    texto = "#000000"
+    texto_secundario = "#000000"
+    borda = "#9E9A91"
+
+    self.root.configure(bg=fundo)
+
+    style.configure(".",
+        background=fundo,
+        foreground=texto,
+        fieldbackground=campo,
+        bordercolor=borda,
+        lightcolor=hover,
+        darkcolor=bege,
+        troughcolor=bege,
+        selectbackground=selecao,
+        selectforeground=texto,
+        insertcolor=texto,
+        font=("Segoe UI", 9),
+    )
+    style.configure("TFrame", background=fundo)
+    style.configure("TLabel", background=fundo, foreground=texto)
+    style.configure("TEntry",
+        fieldbackground=campo,
+        foreground=texto,
+        bordercolor=borda,
+        padding=6,
+    )
+    style.map("TEntry",
+        fieldbackground=[("active", hover), ("disabled", bege)],
+        bordercolor=[("focus", foco)],
+    )
+    style.configure("TCombobox",
+        fieldbackground=campo,
+        background=bege,
+        foreground=texto,
+        arrowcolor=texto_secundario,
+        bordercolor=borda,
+        padding=6,
+    )
+    style.map("TCombobox",
+        fieldbackground=[("readonly", campo), ("active", hover)],
+        bordercolor=[("focus", foco)],
+    )
+    style.configure("TButton",
+        background=fundo,
+        foreground=texto,
+        bordercolor=borda,
+        focusthickness=1,
+        focuscolor=foco,
+        padding=(10, 6),
+        relief="raised",
+    )
+    style.map("TButton",
+        background=[
+            ("pressed", bege),
+            ("active", hover),
+            ("disabled", bege),
+        ],
+        foreground=[("disabled", texto_secundario)],
+    )
+    style.configure("TCheckbutton",
+        background=fundo,
+        foreground=texto,
+    )
+    style.map("TCheckbutton",
+        background=[("active", hover)],
+        foreground=[("disabled", texto_secundario)],
+    )
+    style.configure("TNotebook",
+        background=fundo,
+        bordercolor=borda,
+    )
+    style.configure("TNotebook.Tab",
+        background=bege,
+        foreground=texto_secundario,
+        padding=(12, 7),
+        bordercolor=borda,
+    )
+    style.map("TNotebook.Tab",
+        background=[
+            ("selected", fundo),
+            ("active", hover),
+        ],
+        foreground=[
+            ("selected", texto),
+            ("active", texto),
+        ],
+    )
+    style.configure("Treeview",
+        background=campo,
+        foreground=texto,
+        fieldbackground=campo,
+        bordercolor=borda,
+        rowheight=27,
+    )
+    style.map("Treeview",
+        background=[("selected", selecao)],
+        foreground=[("selected", texto)],
+    )
+    style.configure("Treeview.Heading",
+        background=bege,
+        foreground=texto,
+        bordercolor=borda,
+        padding=6,
+    )
+    style.map("Treeview.Heading",
+        background=[("active", hover)],
+        foreground=[("active", texto)],
+    )
 
   # --------------------------------------------------------------------------
   # ABA 1: GERAL (UDL / CODAMBIENTE + CHECKBOX FI.SqlResUtil.exe)
@@ -280,6 +414,12 @@ class AjustarXMLApp:
     self.tree_servicos.heading("url", text="URL Configurada")
     self.tree_servicos.column("nome", width=200)
     self.tree_servicos.column("url", width=510)
+    self.tree_servicos.tag_configure(
+        "par", background="#FFFFFF", foreground="#000000"
+    )
+    self.tree_servicos.tag_configure(
+        "impar", background="#EEEBE7", foreground="#000000"
+    )
     self.tree_servicos.pack(fill=tk.BOTH, expand=True, pady=(4, 6))
 
     self.tree_servicos.bind("<<TreeviewSelect>>", self.ao_selecionar_servico)
@@ -355,8 +495,11 @@ class AjustarXMLApp:
   def atualizar_tabela_servicos(self):
     for item in self.tree_servicos.get_children():
       self.tree_servicos.delete(item)
-    for nome, url in self.servicos.items():
-      self.tree_servicos.insert("", tk.END, values=(nome, url))
+    for indice, (nome, url) in enumerate(self.servicos.items()):
+      tag = "par" if indice % 2 == 0 else "impar"
+      self.tree_servicos.insert(
+          "", tk.END, values=(nome, url), tags=(tag,)
+      )
 
   def atualizar_todos_combos(self):
     opcoes = [""] + [f"{nome} -> {url}" for nome, url in self.servicos.items()]
